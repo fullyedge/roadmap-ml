@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadmap Computer Vision — Joël Blé 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:     #fafaf7;
+  --white:  #ffffff;
+  --black:  #0d0d0d;
+  --text:   #0d0d0d;
+  --muted:  #9b9b9b;
+  --border: rgba(0,0,0,0.08);
+  --font: 'Inter', -apple-system, 'SF Pro Display', sans-serif;
+
+  /* Couleurs mesh tendance */
+  --lime:   #c8f135;
+  --blue:   #4f8fff;
+  --pink:   #ff6eb4;
+  --orange: #ff8c42;
+  --teal:   #2dd4bf;
+  --violet: #a78bfa;
+
+  /* Phase colors */
+  --p0:#3B82F6; --p1:#10B981; --p2:#F59E0B;
+  --p3:#EF4444; --p4:#EC4899; --p5:#8B5CF6;
+  --p6:#06B6D4; --p7:#84CC16;
+}
+
+html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── GRAIN OVERLAY ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.035;
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* ── MESH BLOBS ── */
+.blob-container {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+
+.blob {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px);
+  animation: blob-drift 18s ease-in-out infinite;
+}
+.blob-1 {
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, #c8f135cc 0%, #4f8fffaa 50%, transparent 70%);
+  top: -120px; left: -140px;
+  animation-duration: 22s;
+}
+.blob-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, #ff6eb4aa 0%, #ff8c4288 50%, transparent 70%);
+  top: 200px; right: -100px;
+  animation-duration: 17s; animation-delay: -5s;
+}
+.blob-3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, #a78bfa88 0%, #2dd4bf66 60%, transparent 80%);
+  bottom: 300px; left: 30%;
+  animation-duration: 25s; animation-delay: -10s;
+}
+
+@keyframes blob-drift {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33%      { transform: translate(30px,-20px) scale(1.05); }
+  66%      { transform: translate(-20px,25px) scale(0.97); }
+}
+
+/* ── LAYOUT ── */
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 80px 28px 140px;
+  position: relative; z-index: 1;
+}
+
+/* ── HEADER ── */
+.header {
+  margin-bottom: 72px;
+  opacity: 0; transform: translateY(24px);
+  animation: rise 0.9s cubic-bezier(0.22,1,0.36,1) 0.1s forwards;
+}
+
+.header-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 99px; padding: 6px 14px 6px 8px;
+  margin-bottom: 36px; background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(12px);
+}
+
+.tag-dot {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--lime), var(--blue));
+  animation: spin-hue 4s linear infinite;
+}
+@keyframes spin-hue {
+  0%   { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+.tag-text { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.01em; }
+
+.header-title {
+  font-size: clamp(52px, 11vw, 96px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.header-title .line2 {
+  display: block;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--muted);
+  font-size: clamp(40px, 9vw, 76px);
+}
+
+.header-rule {
+  width: 100%; height: 1px;
+  background: var(--border);
+  margin: 32px 0 28px;
+}
+
+.header-meta {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+}
+
+.author {
+  display: flex; align-items: center; gap: 12px;
+}
+
+.author-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800; color: #fff;
+  letter-spacing: -0.02em;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px rgba(59,130,246,0.3);
+}
+
+.author-name { font-size: 15px; font-weight: 700; }
+.author-sub  { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+.header-stats {
+  display: flex; gap: 28px;
+}
+
+.stat { text-align: right; }
+.stat-num  { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.stat-label{ font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: 0.02em; }
+
+/* ── PROGRESS CARD ── */
+.progress-card {
+  background: var(--black);
+  border-radius: 28px;
+  padding: 36px 40px;
+  margin-bottom: 40px;
+  position: relative; overflow: hidden;
+  opacity: 0; transform: translateY(20px);
+  animation: rise 0.9s cubic-bezier(0.22,1,0.36,1) 0.2s forwards;
+}
+
+.progress-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.04; pointer-events: none;
+}
+
+.progress-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(50px);
+  pointer-events: none;
+}
+.orb-1 { width:200px; height:200px; background: radial-gradient(circle,#c8f13555,transparent 70%); top:-60px; left:60px; }
+.orb-2 { width:160px; height:160px; background: radial-gradient(circle,#4f8fff44,transparent 70%); bottom:-40px; right:80px; }
+.orb-3 { width:120px; height:120px; background: radial-gradient(circle,#ff6eb433,transparent 70%); top:20px; right:30%; }
+
+.progress-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 28px; position: relative; z-index: 1;
+}
+
+.progress-label-txt {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: rgba(255,255,255,0.35);
+}
+
+.progress-big {
+  font-size: 64px; font-weight: 900; color: #fff;
+  letter-spacing: -0.04em; line-height: 1;
+}
+.progress-big sup { font-size: 24px; font-weight: 400; opacity: 0.4; vertical-align: super; }
+
+.progress-track {
+  background: rgba(255,255,255,0.1); border-radius: 99px;
+  height: 4px; overflow: hidden; margin-bottom: 16px;
+  position: relative; z-index: 1;
+}
+.progress-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--lime), var(--blue), var(--pink));
+  background-size: 200%;
+  animation: flow 3s linear infinite;
+  transition: width 0.9s cubic-bezier(0.22,1,0.36,1);
+}
+@keyframes flow { 0%{background-position:0%} 100%{background-position:200%} }
+
+.progress-bottom {
+  display: flex; justify-content: space-between;
+  font-size: 13px; color: rgba(255,255,255,0.4);
+  position: relative; z-index: 1;
+}
+
+/* ── PHASES ── */
+.phases { display: flex; flex-direction: column; gap: 8px; }
+
+.phase {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.9);
+  border-radius: 22px;
+  overflow: hidden;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.25s ease;
+  opacity: 0; transform: translateY(14px);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.05);
+}
+
+.phase.visible {
+  animation: rise 0.6s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+.phase:hover {
+  box-shadow: 0 8px 32px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.08);
+  transform: translateY(-1px);
+}
+
+.phase-header {
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px 22px; cursor: pointer; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s;
+}
+.phase-header:active { background: rgba(0,0,0,0.02); }
+
+.phase-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+}
+.phase-header:hover .phase-icon { transform: scale(1.12) rotate(-3deg); }
+.phase-icon svg { width: 18px; height: 18px; }
+
+.phase-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  min-width: 22px; opacity: 0.3;
+}
+
+.phase-name {
+  flex: 1; font-size: 15px; font-weight: 700;
+  color: var(--text); letter-spacing: -0.02em;
+}
+
+.key-badge {
+  display: inline-flex; align-items: center;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.05em;
+  margin-left: 10px; padding: 3px 8px; border-radius: 99px;
+  background: linear-gradient(135deg, #fdf2f8, #ede9fe);
+  border: 1px solid rgba(236,72,153,0.2);
+  color: #be185d;
+  text-transform: uppercase;
+}
+
+.phase-right { display: flex; align-items: center; gap: 10px; }
+
+.done-badge {
+  font-size: 11px; font-weight: 700; padding: 4px 12px;
+  border-radius: 99px; background: #f0fdf4;
+  color: #15803d; border: 1px solid #bbf7d0;
+}
+
+.count-badge {
+  font-size: 13px; font-weight: 600; color: var(--muted);
+  min-width: 28px; text-align: right;
+}
+
+.chevron-wrap {
+  width: 28px; height: 28px; border-radius: 99px;
+  background: rgba(0,0,0,0.05);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), background 0.2s;
+  flex-shrink: 0;
+}
+.phase.open .chevron-wrap { transform: rotate(180deg); background: rgba(0,0,0,0.08); }
+.chevron-wrap svg { width: 12px; height: 12px; color: var(--muted); }
+
+/* ── PHASE BODY ── */
+.phase-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.phase.open .phase-body { max-height: 1200px; }
+
+.phase-inner {
+  padding: 0 22px 22px;
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+.phase-why {
+  font-size: 13px; font-weight: 400; color: var(--muted);
+  line-height: 1.8; padding: 18px 0 20px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  margin-bottom: 4px;
+}
+
+/* ── COURSES ── */
+.course {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.05);
+  transition: opacity 0.2s;
+}
+.course:last-of-type { border-bottom: none; }
+
+.check {
+  width: 26px; height: 26px; border-radius: 8px;
+  border: 1.5px solid rgba(0,0,0,0.14);
+  background: transparent; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative;
+}
+.check:hover { border-color: rgba(0,0,0,0.3); transform: scale(1.1); }
+.check.done  { border-color: transparent; }
+.check svg   { display: none; width: 13px; height: 13px; }
+.check.done svg { display: block; }
+
+.course-info { flex: 1; min-width: 0; }
+
+.course-name {
+  font-size: 14px; font-weight: 600; color: var(--text);
+  letter-spacing: -0.01em; transition: all 0.2s;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.course.done .course-name {
+  color: var(--muted); text-decoration: line-through;
+  text-decoration-color: rgba(0,0,0,0.15);
+}
+
+.plt-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.plt-row svg { flex-shrink: 0; }
+.plt-name { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+.open-link {
+  font-size: 12px; font-weight: 600; color: var(--text);
+  text-decoration: none; padding: 7px 16px;
+  border: 1.5px solid rgba(0,0,0,0.1);
+  border-radius: 99px; background: var(--white);
+  transition: all 0.22s ease; white-space: nowrap; flex-shrink: 0;
+  letter-spacing: -0.01em;
+}
+.open-link:hover {
+  background: var(--black); color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  transform: translateY(-1px);
+}
+
+.phase-prog { height: 3px; background: rgba(0,0,0,0.06); border-radius: 99px; margin-top: 14px; overflow: hidden; }
+.phase-prog-fill { height: 100%; border-radius: 99px; transition: width 0.7s cubic-bezier(0.22,1,0.36,1); }
+
+/* ── FOOTER ── */
+.footer {
+  margin-top: 60px; display: flex; flex-direction: column;
+  align-items: center; gap: 14px;
+}
+
+.reset-btn {
+  background: transparent; font-family: var(--font);
+  border: 1.5px solid var(--border); color: var(--muted);
+  font-size: 13px; font-weight: 600; padding: 11px 28px;
+  border-radius: 99px; cursor: pointer; transition: all 0.22s;
+  letter-spacing: -0.01em;
+}
+.reset-btn:hover { border-color: #fca5a5; color: #ef4444; background: rgba(254,242,242,0.8); }
+
+.footer-note {
+  font-size: 11px; color: var(--muted); opacity: 0.5; letter-spacing: 0.01em;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- BLOBS -->
+<div class="blob-container">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-tag">
+      <div class="tag-dot"></div>
+      <span class="tag-text">Parcours d'apprentissage · 2026</span>
+    </div>
+
+    <h1 class="header-title">
+      Roadmap
+      <span class="line2">Computer Vision</span>
+    </h1>
+
+    <div class="header-rule"></div>
+
+    <div class="header-meta">
+      <div class="author">
+        <div class="author-avatar">JB</div>
+        <div>
+          <div class="author-name">Joël Blé</div>
+          <div class="author-sub">Ingénieur Systèmes Embarqués</div>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat">
+          <div class="stat-num">20</div>
+          <div class="stat-label">Cours</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Phases</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statDone">0</div>
+          <div class="stat-label">Terminés</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PROGRESS -->
+  <div class="progress-card">
+    <div class="progress-orb orb-1"></div>
+    <div class="progress-orb orb-2"></div>
+    <div class="progress-orb orb-3"></div>
+    <div class="progress-top">
+      <div>
+        <div class="progress-label-txt">Progression globale</div>
+      </div>
+      <div class="progress-big" id="pctBig">0<sup>%</sup></div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="pctBar" style="width:0%"></div>
+    </div>
+    <div class="progress-bottom">
+      <span id="pctCount">0 / 20 cours complétés</span>
+      <span>De zéro à l'IA en production</span>
+    </div>
+  </div>
+
+  <!-- PHASES -->
+  <div class="phases" id="phases"></div>
+
+  <div class="footer">
+    <button class="reset-btn" onclick="resetAll()">Réinitialiser la progression</button>
+    <span class="footer-note">Sauvegardé automatiquement dans votre navigateur</span>
+  </div>
+
+</div>
+
+<script>
+// ── LOGOS SVG ──────────────────────────────────────────────
+const L = {
+  coursera: `<svg width="15" height="15" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0056D2"/><path d="M16 6C10.5 6 6 10.5 6 16s4.5 10 10 10 10-4.5 10-10S21.5 6 16 6zm0 3a7 7 0 110 14A7 7 0 0116 9zm-2.5 3.5v7l6-3.5-6-3.5z" fill="white"/></svg>`,
+  udemy:    `<svg width="15" height="15" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#A435F0"/><path d="M8 10h3v8.5a4.5 4.5 0 009 0V10h3v8.5a7.5 7.5 0 01-15 0V10z" fill="white"/></svg>`,
+  datacamp: `<svg width="15" height="15" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#03EF62"/><path d="M10 8l8 8-8 8V8z" fill="#05192D"/><rect x="20" y="20" width="3" height="4" rx="1.5" fill="#05192D"/></svg>`,
+  pytorch:  `<svg width="15" height="15" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#EE4C2C"/><path d="M16 5l-1.5 1.5 5.5 5.5C22 14 22 18 20 20s-6 2-8 0-2-6 0-8l4-4V6l-5.5 5.5C8 14 8 20 11.5 23.5S21 26 24 23s2.5-7.5 0-10.5L16 5z" fill="white"/><circle cx="21" cy="10" r="1.5" fill="white"/></svg>`,
+  tf:       `<svg width="15" height="15" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#FF6F00"/><path d="M16 5L6 10.5v5.5l4-2.3V27l6-3.5V8.5l4 2.3V5L16 5zm0 0v3.5L12 6.3 16 5z" fill="white"/></svg>`,
+  yolo:     `<svg width="15" height="15" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0f172a"/><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="#38bdf8" stroke-width="1.5" fill="none"/><rect x="18" y="5" width="9" height="9" rx="1.5" stroke="#38bdf8" stroke-width="1.5" fill="none"/><rect x="5" y="18" width="9" height="9" rx="1.5" stroke="#38bdf8" stroke-width="1.5" fill="none"/><rect x="18" y="18" width="9" height="9" rx="1.5" stroke="#f43f5e" stroke-width="1.5" fill="none"/><circle cx="22.5" cy="22.5" r="2" fill="#f43f5e"/></svg>`,
+};
+
+// ── PHASE ICONS ──────────────────────────────────────────
+const I = {
+  foundation:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="14" height="4" rx="1.5"/><rect x="5" y="9" width="10" height="4" rx="1.5"/><rect x="7" y="5" width="6" height="4" rx="1.5"/></svg>`,
+  ml:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="4.5" cy="14.5" r="1.5"/><circle cx="9" cy="8" r="1.5"/><circle cx="14" cy="11" r="1.5"/><circle cx="17" cy="4.5" r="1.5"/><line x1="2.8" y1="17" x2="18" y2="3"/></svg>`,
+  dl:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="4" cy="7" r="1.5"/><circle cx="4" cy="13" r="1.5"/><circle cx="10" cy="5" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="10" cy="15" r="1.5"/><circle cx="16" cy="10" r="1.5"/><line x1="5.5" y1="7" x2="8.5" y2="5"/><line x1="5.5" y1="7" x2="8.5" y2="10"/><line x1="5.5" y1="13" x2="8.5" y2="10"/><line x1="5.5" y1="13" x2="8.5" y2="15"/><line x1="11.5" y1="5" x2="14.5" y2="10"/><line x1="11.5" y1="10" x2="14.5" y2="10"/><line x1="11.5" y1="15" x2="14.5" y2="10"/></svg>`,
+  vision:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10s3.5-6 8-6 8 6 8 6-3.5 6-8 6-8-6-8-6z"/><circle cx="10" cy="10" r="2.5"/><circle cx="10" cy="10" r="1" fill="currentColor"/></svg>`,
+  detection:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="8" height="8" rx="1"/><line x1="14" y1="14" x2="18" y2="18"/><circle cx="8" cy="8" r="1.2"/></svg>`,
+  seg:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 13 Q6.5 5 10 13 Q13.5 21 17 13"/><path d="M3 10 Q6.5 18 10 10 Q13.5 2 17 10" stroke-opacity="0.3"/></svg>`,
+  gen:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10 3v2.5M10 14.5V17M3 10h2.5M14.5 10H17M5.4 5.4l1.8 1.8M12.8 12.8l1.8 1.8M5.4 14.6l1.8-1.8M12.8 7.2l1.8-1.8"/><circle cx="10" cy="10" r="2.5"/></svg>`,
+  deploy:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="11" width="15" height="7" rx="2"/><line x1="7" y1="14.5" x2="7.01" y2="14.5" stroke-width="2.5"/><line x1="10" y1="14.5" x2="10.01" y2="14.5" stroke-width="2.5"/><path d="M10 2v9M7 5l3-3 3 3"/></svg>`,
+};
+
+// ── DATA ─────────────────────────────────────────────────
+const PHASES = [
+  { id:0, c:'#3B82F6', ic:'foundation', n:'00', title:'Fondations',
+    why:'Sans Python solide et sans comprendre les maths derrière les algorithmes, tout le reste sera du copier-coller sans compréhension. Investis ici — c\'est le socle absolu.',
+    courses:[
+      {t:'Python for Everybody',    p:'Coursera', l:'coursera', u:'https://www.coursera.org/specializations/python'},
+      {t:'Mathematics for ML',      p:'Coursera', l:'coursera', u:'https://www.coursera.org/specializations/mathematics-machine-learning'},
+      {t:'Statistics with Python',  p:'Coursera', l:'coursera', u:'https://www.coursera.org/specializations/statistics-with-python'},
+    ]},
+  { id:1, c:'#10B981', ic:'ml', n:'01', title:'Machine Learning',
+    why:'Le ML classique est la fondation du Deep Learning. Si tu comprends une régression logistique, tu comprendras pourquoi un réseau de neurones marche ou échoue.',
+    courses:[
+      {t:'Machine Learning — Andrew Ng', p:'Coursera', l:'coursera', u:'https://www.coursera.org/specializations/machine-learning-introduction'},
+      {t:'Applied Data Science Python',  p:'Coursera', l:'coursera', u:'https://www.coursera.org/specializations/data-science-python'},
+      {t:'ML A-Z',                       p:'Udemy',    l:'udemy',    u:'https://www.udemy.com/course/machinelearning/'},
+      {t:'Pandas / NumPy Track',         p:'DataCamp', l:'datacamp', u:'https://www.datacamp.com/tracks/data-analyst-with-python'},
+    ]},
+  { id:2, c:'#F59E0B', ic:'dl', n:'02', title:'Deep Learning',
+    why:'Les réseaux de neurones sont le moteur de toute l\'IA moderne. PyTorch domine la recherche, TensorFlow domine la production — tu as besoin des deux.',
+    courses:[
+      {t:'Deep Learning Spec — Andrew Ng',   p:'Coursera', l:'coursera', u:'https://www.coursera.org/specializations/deep-learning'},
+      {t:'Complete PyTorch Bootcamp ZTM',    p:'Udemy',    l:'pytorch',  u:'https://www.udemy.com/course/pytorch-for-deep-learning-bootcamp-zero-to-mastery/'},
+      {t:'TensorFlow Developer Certificate', p:'Coursera', l:'tf',       u:'https://www.coursera.org/professional-certificates/tensorflow-in-practice'},
+    ]},
+  { id:3, c:'#EF4444', ic:'vision', n:'03', title:'Computer Vision',
+    why:'La vision par ordinateur c\'est l\'IA qui voit — caméras, surveillance, détection de défauts industriels. Directement applicable sur le terrain.',
+    courses:[
+      {t:'Computer Vision with PyTorch ZTM', p:'Udemy',    l:'pytorch',  u:'https://www.udemy.com/course/deep-learning-pytorch/'},
+      {t:'CNN in TensorFlow',                p:'Coursera', l:'coursera', u:'https://www.coursera.org/learn/convolutional-neural-networks-tensorflow'},
+    ]},
+  { id:4, c:'#EC4899', ic:'detection', n:'04', title:'Object Detection', key:true,
+    why:'Phase centrale de la roadmap. YOLO est l\'algorithme de détection le plus utilisé au monde — véhicules, personnes, objets en temps réel. C\'est ici que tu crées des produits réels et vendables.',
+    courses:[
+      {t:'YOLOv8 / v10 Masterclass',              p:'Udemy',    l:'yolo',     u:'https://www.udemy.com/course/yolo-masterclass-deep-learning-computer-vision-course/'},
+      {t:'Custom Object Detection TF/Keras',      p:'Udemy',    l:'tf',       u:'https://www.udemy.com/course/objectdetection/'},
+      {t:'Vision Transformer (ViT) from Scratch', p:'Udemy',    l:'udemy',    u:'https://www.udemy.com/course/modern-computer-vision/'},
+      {t:'Advanced Computer Vision TensorFlow',   p:'Coursera', l:'coursera', u:'https://www.coursera.org/learn/advanced-computer-vision-with-tensorflow'},
+    ]},
+  { id:5, c:'#8B5CF6', ic:'seg', n:'05', title:'Segmentation',
+    why:'La segmentation délimite chaque objet pixel par pixel — analyse de routes, zones dangereuses, contrôle qualité industriel.',
+    courses:[
+      {t:'U-Net Image Segmentation', p:'Udemy', l:'udemy', u:'https://www.udemy.com/course/modern-computer-vision/'},
+    ]},
+  { id:6, c:'#06B6D4', ic:'gen', n:'06', title:'IA Générative',
+    why:'Stable Diffusion transforme la création visuelle. Fine-tuning sur données personnalisées, génération de maquettes et rendus pour clients.',
+    courses:[
+      {t:'Stable Diffusion Masterclass', p:'Udemy', l:'udemy', u:'https://www.udemy.com/course/stable-diffusion-masterclass/'},
+    ]},
+  { id:7, c:'#84CC16', ic:'deploy', n:'07', title:'Déploiement Production',
+    why:'Un modèle sur ton PC ne vaut rien commercialement. API REST, cloud, Edge AI sur Raspberry Pi — cette phase te transforme en ingénieur IA déployable.',
+    courses:[
+      {t:'Deploy PyTorch Models',    p:'Udemy', l:'pytorch', u:'https://www.udemy.com/course/pytorch-for-deep-learning/'},
+      {t:'TensorFlow in Production', p:'Udemy', l:'tf',      u:'https://www.udemy.com/course/deep-learning-tensorflow-2/'},
+    ]},
+];
+
+const TOTAL = PHASES.reduce((a,p)=>a+p.courses.length,0);
+const openSet = new Set([0]);
+
+function load(){ try{ return JSON.parse(localStorage.getItem('cv_r_v4')||'{}'); }catch{ return {}; } }
+function save(s){ try{ localStorage.setItem('cv_r_v4',JSON.stringify(s)); }catch{} }
+let S = load();
+
+function toggle(pid,ci){ const k=`${pid}_${ci}`; S[k]=!S[k]; save(S); render(); }
+function togglePhase(id){ openSet.has(id)?openSet.delete(id):openSet.add(id); render(); }
+function resetAll(){ if(!confirm('Réinitialiser toute la progression ?'))return; S={}; save(S); render(); }
+
+function hexRgb(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)].join(','); }
+
+function render(){
+  let done=0;
+  document.getElementById('phases').innerHTML = PHASES.map((p,pi)=>{
+    const d = p.courses.filter((_,i)=>S[`${p.id}_${i}`]).length;
+    const tot = p.courses.length;
+    done+=d;
+    const pct = tot?Math.round(d/tot*100):0;
+    const open = openSet.has(p.id);
+    const rgb = hexRgb(p.c);
+
+    const rows = p.courses.map((c,i)=>{
+      const ck = !!S[`${p.id}_${i}`];
+      return `<div class="course ${ck?'done':''}">
+        <div class="check ${ck?'done':''}" style="${ck?`background:${p.c}`:'background:white'}" onclick="toggle(${p.id},${i})">
+          <svg viewBox="0 0 13 13" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,6.5 5.2,9.5 11,3.5"/></svg>
+        </div>
+        <div class="course-info">
+          <div class="course-name">${c.t}</div>
+          <div class="plt-row">${L[c.l]||''}<span class="plt-name">${c.p}</span></div>
+        </div>
+        <a class="open-link" href="${c.u}" target="_blank" rel="noopener">Ouvrir</a>
+      </div>`;
+    }).join('');
+
+    return `<div class="phase ${open?'open':''} visible" data-id="${p.id}" style="animation-delay:${pi*.065}s">
+      <div class="phase-header" onclick="togglePhase(${p.id})">
+        <div class="phase-icon" style="background:rgba(${rgb},.1);color:${p.c}">${I[p.ic]||''}</div>
+        <span class="phase-label" style="color:${p.c}">${p.n}</span>
+        <span class="phase-name">${p.title}${p.key?'<span class="key-badge">Phase clé</span>':''}</span>
+        <div class="phase-right">
+          ${d===tot&&tot>0
+            ?'<span class="done-badge">Terminé</span>'
+            :`<span class="count-badge">${d}/${tot}</span>`}
+          <div class="chevron-wrap">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="2,4 6,8 10,4"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-inner">
+          <div class="phase-why">${p.why}</div>
+          ${rows}
+          <div class="phase-prog"><div class="phase-prog-fill" style="width:${pct}%;background:${p.c}"></div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const pct = Math.round(done/TOTAL*100);
+  document.getElementById('pctBar').style.width   = pct+'%';
+  document.getElementById('pctBig').innerHTML     = pct+'<sup>%</sup>';
+  document.getElementById('pctCount').textContent = `${done} / ${TOTAL} cours complétés`;
+  document.getElementById('statDone').textContent = done;
+
+  // Scroll reveal
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.style.animationPlayState='running'; io.unobserve(e.target); } });
+  },{threshold:0.04});
+  document.querySelectorAll('.phase').forEach(el=>{
+    el.style.animationPlayState='paused'; io.observe(el);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
